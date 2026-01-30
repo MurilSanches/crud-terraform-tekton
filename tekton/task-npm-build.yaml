@@ -1,0 +1,26 @@
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: npm-build
+  description: >-
+    This task runs npm install and npm run build.
+spec:
+  workspaces:
+    - name: source
+      description: The workspace containing the nodejs code.
+  params:
+    - name: DIRECTORY
+      description: The subdirectory containing the package.json file.
+      type: string
+      default: "."
+  steps:
+    - name: npm-install
+      image: node:18-alpine
+      workingDir: $(workspaces.source.path)/$(params.DIRECTORY)
+      script: |
+        npm install
+    - name: npm-build
+      image: node:18-alpine
+      workingDir: $(workspaces.source.path)/$(params.DIRECTORY)
+      script: |
+        npm run build

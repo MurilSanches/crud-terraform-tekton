@@ -1,0 +1,1 @@
+Terraform mudando texto teste teste, rodando com sucesso no Windows! Data: 2026-01-30T12:06:45Z

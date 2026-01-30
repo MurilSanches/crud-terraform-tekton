@@ -1,0 +1,36 @@
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: terraform-cli
+  description: >-
+    This task provides a flexible interface to run Terraform commands.
+spec:
+  workspaces:
+    - name: source
+      description: The workspace containing the terraform code.
+  params:
+    - name: ARGS
+      description: The arguments to pass to the terraform command.
+      type: array
+      default: ["apply", "-auto-approve"]
+    - name: TEXT_COLOR
+      description: Whether to enable terminal colors.
+      type: string
+      default: "false"
+    - name: DIRECTORY
+      description: The subdirectory containing the terraform files.
+      type: string
+      default: "."
+  steps:
+    - name: terraform-init
+      image: hashicorp/terraform:latest
+      workingDir: $(workspaces.source.path)/$(params.DIRECTORY)
+      script: |
+        terraform init
+    - name: terraform-run
+      image: hashicorp/terraform:latest
+      workingDir: $(workspaces.source.path)/$(params.DIRECTORY)
+      script: |
+        terraform "$@"
+      args:
+        - "$(params.ARGS)"
